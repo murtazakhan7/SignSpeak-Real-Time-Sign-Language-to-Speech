@@ -1,68 +1,49 @@
-
 # SignSpeak: Real-Time Sign Language to Speech
 
-SignSpeak is an interactive deep learning project that bridges the communication gap between sign language users and non-signers. It uses a fine-tuned CNN with **ResNet**, **Mediapipe** for hand detection, and **Streamlit** for a real-time interface. The system detects sign language letters from live webcam input or uploaded images, displays them on screen, and converts them into audible speech.
+SignSpeak is an interactive deep learning project that helps sign language users communicate with people who do not know sign language. It uses a fine-tuned EfficientNetB3 classifier, MediaPipe for hand detection, and Streamlit for a real-time interface. The system detects sign language letters and digits from live webcam input or uploaded images, displays them on screen, and converts them into audible speech.
 
 ## Features
 
-* **Real-Time Detection**: Detects hand signs from webcam using Mediapipe hand tracking.
+* **Real-Time Detection**: Detects hand signs from the webcam using MediaPipe hand tracking. A sign is accepted only at 60% confidence or higher and when the prediction is stable over 3 frames.
 * **Image Upload Support**: Classify signs from uploaded images.
-* **Speech Output**: Converts predicted letters into audible speech via `pyttsx3`.
+* **Speech Output**: Converts predicted characters into audible speech with `pyttsx3` (offline).
 * **Interactive UI**: Built with Streamlit for easy use and visualization.
-* **Transfer Learning**: Fine-tuned ResNet on custom dataset for sign language classification (36 classes).
+* **Transfer Learning**: EfficientNetB3 fine-tuned on a custom dataset for sign language classification (36 classes: letters A to Z and digits 0 to 9).
 
 ---
-Two-Phase Transfer Learning: From 60% to 98% Accuracy
-The Dramatic Performance Jump
-Your training achieved remarkable results through a strategic two-phase approach:
-Phase 1 (Warmup - 9.2 minutes):
 
-Started: Random weights on custom head
-Ended: 80.9% validation accuracy
-Base model: Completely frozen (using pre-trained ImageNet features)
+## Training: two-phase transfer learning
 
-Phase 2 (Fine-tuning - 13 minutes):
+The dataset has 2,515 images, of which 503 were used for validation. All accuracy figures below are validation accuracy, not test accuracy.
 
-Started: 80.9% → Ended: 97.8% validation accuracy
-Base model: Last 80 layers unfrozen
-Improvement: +17 percentage points
+**Phase 1 (warmup, 9.2 minutes)**
+* The base model was frozen and only the new classification head was trained, using pre-trained ImageNet features.
+* Validation accuracy at the end of the phase: 80.9%.
 
-Why This Worked So Well
-1. Proper Foundation Building
-Phase 1 trained a good classification head without corrupting the pre-trained features. Starting at 60% and reaching 81% showed the head learned meaningful patterns before touching the base model.
-2. Gentle Fine-tuning
-Using a 20x lower learning rate (5e-5 vs 1e-3) in Phase 2 prevented catastrophic forgetting. The pre-trained features adapted gradually to sign language specifics without losing their general image understanding.
-3. Label Smoothing Impact
-The 0.1 label smoothing prevented overconfidence. Notice your loss values (0.84-0.93) are higher than typical, but accuracy is excellent - this indicates well-calibrated, generalizable predictions.
-4. Perfect Top-K Performance
+**Phase 2 (fine-tuning, 13 minutes)**
+* The last 80 layers of the base model were unfrozen and trained with a learning rate of 5e-5, compared with 1e-3 in Phase 1.
+* Validation accuracy rose from 80.9% to 97.8%, an improvement of 17 percentage points.
 
-Top-3 Accuracy: 100% (correct sign always in top 3 predictions)
-Top-5 Accuracy: 100%
+**Regularization**
+* Label smoothing of 0.1, dropout, and data augmentation were used. Calibration was not measured.
 
-This shows the model has strong understanding of visually similar signs (like 'n' vs 'm', 'w' vs '6').
-The Weak Spots
-Your confusion matrix reveals specific challenging pairs:
+**Other validation results**
+* Top-3 accuracy: 100%. Top-5 accuracy: 100%.
+* Training took 22.6 minutes in total for 45 epochs.
 
-'w' → '6': 2 errors (33% failure rate)
-'n' → 'm': 2 errors (40% failure rate)
-'z': 33% accuracy (confused with 'd' and '1')
+**Weak spots seen in the confusion matrix** (validation set; the counts are small)
+* 'w' predicted as '6': 2 errors.
+* 'n' predicted as 'm': 2 errors.
+* 'z': 33% accuracy, confused with 'd' and '1'.
 
-These are visually similar signs where finger positions differ subtly.
-Time Efficiency
-22.6 minutes total for 45 epochs on ~4,000 images is exceptional. The two-phase approach was actually faster than training everything from scratch would have been.
-Bottom Line
-Two-phase training delivered professional-grade results (97.8%) in under 25 minutes by:
-
-Building a strong head first
-Carefully adapting pre-trained features
-Using aggressive regularization (label smoothing, dropout, augmentation)
+These are visually similar signs whose finger positions differ subtly.
 
 ## Tech Stack
 
-* **Deep Learning**: TensorFlow, Keras (ResNet, CNN layers)
-* **Computer Vision**: OpenCV, Mediapipe
+* **Deep Learning**: TensorFlow, Keras (EfficientNetB3)
+* **Computer Vision**: OpenCV, MediaPipe
 * **Frontend**: Streamlit
-* **Speech**: Pyttsx3 (offline TTS)
+* **Speech**: pyttsx3 (offline text-to-speech)
 * **Language**: Python
 
 ## Getting Started
@@ -70,8 +51,8 @@ Using aggressive regularization (label smoothing, dropout, augmentation)
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/your-username/SignSpeak.git
-cd SignSpeak
+git clone https://github.com/murtazakhan7/SignSpeak-Real-Time-Sign-Language-to-Speech.git
+cd SignSpeak-Real-Time-Sign-Language-to-Speech
 ```
 
 ### 2. Install Dependencies
@@ -83,19 +64,16 @@ pip install -r requirements.txt
 ### 3. Run the App
 
 ```bash
-streamlit run app/streamlit_app.py
+streamlit run streamlit.py
 ```
 
 ## Usage
 
-* **Webcam Mode**: Start webcam, show hand signs → predictions appear on screen & spoken out loud.
-* **Upload Mode**: Upload an image of a hand sign → system predicts and speaks the result.
-
-
+* **Webcam Mode**: Start the webcam and show a hand sign. After the prediction is stable for 3 frames, the character is added to the word, and the sentence can be spoken aloud.
+* **Upload Mode**: Upload an image of a hand sign. The system predicts the sign and offers to add it to the word.
 
 ## Future Work
 
-* Extend model to recognize **word-level signs**.
-* Add support for **“space”** and **“end”** gestures to form complete sentences.
-* Integrate advanced TTS for more natural speech.
-
+* Extend the model to recognize **word-level signs**.
+* Add support for **"space"** and **"end"** gestures to form complete sentences.
+* Integrate more natural text-to-speech.
