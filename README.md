@@ -1,20 +1,20 @@
 # SignSpeak: Real-Time Sign Language to Speech
 
-SignSpeak is an interactive deep learning project that helps sign language users communicate with people who do not know sign language. It uses a fine-tuned EfficientNetB3 classifier, MediaPipe for hand detection, and Streamlit for a real-time interface. The system detects sign language letters and digits from live webcam input or uploaded images, displays them on screen, and converts them into audible speech.
+A conversation between a sign language user and someone who does not know sign language usually needs an interpreter. SignSpeak is a webcam system that converts American Sign Language (ASL) letters and digits into speech. It uses a fine-tuned EfficientNetB3 classifier, MediaPipe for hand detection, and Streamlit for a real-time interface. The system detects signs from live webcam input or uploaded images, displays them on screen, and converts them into audible speech.
 
 ## Features
 
-* **Real-Time Detection**: Detects hand signs from the webcam using MediaPipe hand tracking. A sign is accepted only at 60% confidence or higher and when the prediction is stable over 3 frames.
+* **Real-Time Detection**: Detects hand signs from the webcam using MediaPipe hand tracking. To keep the output stable, the system speaks a sign only when its confidence is at least 60% and the prediction is the same for 3 frames.
 * **Image Upload Support**: Classify signs from uploaded images.
 * **Speech Output**: Converts predicted characters into audible speech with `pyttsx3` (offline).
 * **Interactive UI**: Built with Streamlit for easy use and visualization.
-* **Transfer Learning**: EfficientNetB3 fine-tuned on a custom dataset for sign language classification (36 classes: letters A to Z and digits 0 to 9).
+* **Transfer Learning**: EfficientNetB3 fine-tuned on a custom dataset for sign language classification (36 classes: ASL letters A to Z and digits 0 to 9).
 
 ---
 
 ## Training: two-phase transfer learning
 
-The dataset has 2,515 images, of which 503 were used for validation. All accuracy figures below are validation accuracy, not test accuracy.
+The dataset has 2,515 images, of which 20% (503 images) were held out for validation. All accuracy figures below are validation accuracy, not test accuracy.
 
 **Phase 1 (warmup, 9.2 minutes)**
 * The base model was frozen and only the new classification head was trained, using pre-trained ImageNet features.
